@@ -3,6 +3,7 @@ const User = require('./User');
 const Game = require('./Game');
 const Entry = require('./Entry');
 const Review = require('./Review');
+const RevokedToken = require('./RevokedToken');
 
 // Deleting a user or game also deletes the entries and reviews that point to it
 const cascade = (foreignKey) => ({ foreignKey, onDelete: 'CASCADE' });
@@ -17,4 +18,4 @@ Review.belongsTo(User, cascade('userId'));
 Game.hasMany(Review, cascade('gameId'));
 Review.belongsTo(Game, cascade('gameId'));
 
-module.exports = { sequelize, User, Game, Entry, Review };
+module.exports = { sequelize, User, Game, Entry, Review, RevokedToken };

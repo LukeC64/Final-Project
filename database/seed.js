@@ -1,13 +1,18 @@
 const { sequelize, User, Game, Entry, Review } = require('./models');
+const { hashPassword } = require('../utils/password');
+
+// Every sample account uses this password. Fine for local testing; never use sample data in real life.
+const SEED_PASSWORD = 'Password123!';
 
 // Resets every table, then inserts sample data
 async function seed() {
   await sequelize.sync({ force: true });
 
+  const passwordHash = await hashPassword(SEED_PASSWORD);
   const [alex, sam, admin] = await User.bulkCreate([
-    { username: 'alex', email: 'alex@example.com' },
-    { username: 'sam', email: 'sam@example.com' },
-    { username: 'admin', email: 'admin@example.com', role: 'admin' },
+    { username: 'alex', email: 'alex@example.com', passwordHash },
+    { username: 'sam', email: 'sam@example.com', passwordHash },
+    { username: 'admin', email: 'admin@example.com', passwordHash, role: 'admin' },
   ], { validate: true });
 
   const [hades, celeste, zelda, stardew] = await Game.bulkCreate([
@@ -32,6 +37,7 @@ async function seed() {
 }
 
 module.exports = seed;
+module.exports.SEED_PASSWORD = SEED_PASSWORD;
 
 // Runs only with "npm run seed", not when imported
 if (require.main === module) {

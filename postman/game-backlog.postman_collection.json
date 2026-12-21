@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Game Backlog Tracker API",
-    "description": "CRUD requests for users, games, entries, and reviews with example responses. Run `npm run seed` and `npm start` first.",
+    "description": "Requests and example responses for every endpoint, with JWT authentication.\n\n**Run it**\n1. Local: `npm run seed`, then `npm start`. Deployed: set `baseUrl` to your Render URL.\n2. Run the collection top to bottom (Runner). The Auth folder logs in as the seeded users and saves `userToken`, `adminToken` and `tempToken` as collection variables; every other request sends one as `Authorization: Bearer <token>`.\n\n**Seeded accounts** (password for all: `Password123!`): `alex@example.com` (user), `sam@example.com` (user), `admin@example.com` (admin).\n\nRequests that create data delete it again later in the run, so the collection can be run repeatedly.\n\n**Roles**: `admin` manages users and the game catalogue and can access any record. `user` can manage only their own entries, reviews and profile.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -10,124 +10,66 @@
       "value": "http://localhost:3000"
     },
     {
-      "key": "userId",
+      "key": "userToken",
       "value": ""
     },
     {
-      "key": "gameId",
+      "key": "adminToken",
       "value": ""
     },
     {
-      "key": "entryId",
+      "key": "tempToken",
       "value": ""
     },
     {
-      "key": "reviewId",
+      "key": "registeredUserId",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "newGameId",
+      "value": ""
+    },
+    {
+      "key": "newEntryId",
+      "value": ""
+    },
+    {
+      "key": "newReviewId",
       "value": ""
     }
   ],
   "item": [
     {
-      "name": "Users",
+      "name": "Auth",
       "item": [
         {
-          "name": "Get all users",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/users",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/users",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"username\": \"alex\",\n    \"email\": \"alex@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-14T21:56:06.561Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.561Z\"\n  },\n  {\n    \"id\": 2,\n    \"username\": \"sam\",\n    \"email\": \"sam@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-14T21:56:06.561Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.561Z\"\n  },\n  {\n    \"id\": 3,\n    \"username\": \"admin\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\",\n    \"createdAt\": \"2026-12-14T21:56:06.561Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.561Z\"\n  }\n]"
-            }
-          ]
-        },
-        {
-          "name": "Get user by id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/users/1",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/users/1",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-14T21:56:06.561Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.561Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create user",
+          "name": "Register",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/users",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"jordan\",\n  \"email\": \"jordan@example.com\"\n}",
+              "raw": "{\n  \"username\": \"player_{{$timestamp}}\",\n  \"email\": \"player_{{$timestamp}}@example.com\",\n  \"password\": \"a-good-password\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
-            }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Creates a regular user. The role is always `user`, even if the body asks for something else. Passwords are 8-72 characters and stored as a bcrypt hash."
           },
           "event": [
             {
@@ -136,31 +78,34 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('userId', pm.response.json().id);"
+                  "pm.collectionVariables.set('registeredUserId', pm.response.json().id);"
                 ]
               }
             }
           ],
           "response": [
             {
-              "name": "201 example",
+              "name": "201 Created",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/users",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/auth/register",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"jordan\",\n  \"email\": \"jordan@example.com\"\n}",
+                  "raw": "{\n  \"username\": \"player_{{$timestamp}}\",\n  \"email\": \"player_{{$timestamp}}@example.com\",\n  \"password\": \"a-good-password\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "noauth"
                 }
               },
               "status": "Created",
@@ -169,172 +114,39 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 4,\n  \"username\": \"jordan\",\n  \"email\": \"jordan@example.com\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-14T21:56:06.606Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.606Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Update user",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/users/{{userId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"jordan\",\n  \"email\": \"jordan@new.com\",\n  \"role\": \"admin\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "PUT",
-                "url": "{{baseUrl}}/api/users/{{userId}}",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"username\": \"jordan\",\n  \"email\": \"jordan@new.com\",\n  \"role\": \"admin\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
+                  "value": "application/json; charset=utf-8"
+                },
                 {
-                  "key": "Content-Type",
-                  "value": "application/json"
+                  "key": "Location",
+                  "value": "/api/users/4"
                 }
               ],
-              "body": "{\n  \"id\": 4,\n  \"username\": \"jordan\",\n  \"email\": \"jordan@new.com\",\n  \"role\": \"admin\",\n  \"createdAt\": \"2026-12-14T21:56:06.606Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.615Z\"\n}"
+              "body": "{\n  \"role\": \"user\",\n  \"id\": 4,\n  \"username\": \"player_1766200007\",\n  \"email\": \"player_1766200007@example.com\",\n  \"updatedAt\": \"2026-12-21T03:12:53.468Z\",\n  \"createdAt\": \"2026-12-21T03:12:53.468Z\"\n}"
             }
           ]
         },
         {
-          "name": "Delete user",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/users/{{userId}}",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "204 example",
-              "originalRequest": {
-                "method": "DELETE",
-                "url": "{{baseUrl}}/api/users/{{userId}}",
-                "header": []
-              },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
-            }
-          ]
-        },
-        {
-          "name": "Error: user not found",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/users/999",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "404 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/users/999",
-                "header": []
-              },
-              "status": "Not Found",
-              "code": 404,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"error\": {\n    \"status\": 404,\n    \"message\": \"User not found\"\n  }\n}"
-            }
-          ]
-        },
-        {
-          "name": "Error: missing email",
+          "name": "Register - password too short (400)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/users",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/auth/register",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"taylor\"\n}",
+              "raw": "{\n  \"username\": \"newbie\",\n  \"email\": \"newbie@example.com\",\n  \"password\": \"short\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "noauth"
             }
           },
           "event": [
@@ -350,24 +162,27 @@
           ],
           "response": [
             {
-              "name": "400 example",
+              "name": "400 Bad Request",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/users",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/auth/register",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"username\": \"taylor\"\n}",
+                  "raw": "{\n  \"username\": \"newbie\",\n  \"email\": \"newbie@example.com\",\n  \"password\": \"short\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "noauth"
                 }
               },
               "status": "Bad Request",
@@ -376,10 +191,1295 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"status\": 400,\n    \"message\": \"Validation failed\",\n    \"details\": [\n      \"email is required\"\n    ]\n  }\n}"
+              "body": "{\n  \"error\": {\n    \"status\": 400,\n    \"message\": \"Validation failed\",\n    \"details\": [\n      \"password must be 8-72 characters\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login as user (alex)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns a JWT. The test script saves it as `userToken`, which the other requests send as `Authorization: Bearer {{userToken}}`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('userToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"token\": \"<JWT>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": \"1h\",\n  \"user\": {\n    \"id\": 1,\n    \"username\": \"alex\",\n    \"email\": \"alex@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n    \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login as admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Saves the admin token as `adminToken`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"token\": \"<JWT>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": \"1h\",\n  \"user\": {\n    \"id\": 3,\n    \"username\": \"admin\",\n    \"email\": \"admin@example.com\",\n    \"role\": \"admin\",\n    \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n    \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login as a second user (sam)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sam@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "A throwaway token (`tempToken`) that the next requests log out and then try to reuse."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tempToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"sam@example.com\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"token\": \"<JWT>\",\n  \"tokenType\": \"Bearer\",\n  \"expiresIn\": \"1h\",\n  \"user\": {\n    \"id\": 2,\n    \"username\": \"sam\",\n    \"email\": \"sam@example.com\",\n    \"role\": \"user\",\n    \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n    \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login - wrong password (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/auth/login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"wrong-password\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Invalid email or password\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/auth/me",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tempToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Revokes the token used for this request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/auth/logout",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tempToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"message\": \"Logged out\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Use a logged-out token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tempToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/auth/me",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tempToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Token has been logged out\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Protected route without a token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 401,\n    \"message\": \"Authentication required. Send an \\\"Authorization: Bearer <token>\\\" header\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "List users (admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users?role=user&limit=5",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admin only. Query: `page`, `limit`, `role`, `q` (username or email), `sort`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users?role=user&limit=5",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"username\": \"alex\",\n      \"email\": \"alex@example.com\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n    },\n    {\n      \"id\": 2,\n      \"username\": \"sam\",\n      \"email\": \"sam@example.com\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n    },\n    {\n      \"id\": 4,\n      \"username\": \"player_1766200007\",\n      \"email\": \"player_1766200007@example.com\",\n      \"role\": \"user\",\n      \"createdAt\": \"2026-12-21T03:12:53.468Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.468Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 5,\n    \"total\": 3,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List users as a regular user (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You do not have permission to do that\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/1",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get another user as a regular user (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/2",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You can only access your own data\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create user (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"moderator_{{$timestamp}}\",\n  \"email\": \"moderator_{{$timestamp}}@example.com\",\n  \"password\": \"a-good-password\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admin only. Can set the role."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('newUserId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"moderator_{{$timestamp}}\",\n  \"email\": \"moderator_{{$timestamp}}@example.com\",\n  \"password\": \"a-good-password\",\n  \"role\": \"user\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/users/5"
+                }
+              ],
+              "body": "{\n  \"id\": 5,\n  \"username\": \"moderator_1766200105\",\n  \"email\": \"moderator_1766200105@example.com\",\n  \"role\": \"user\",\n  \"updatedAt\": \"2026-12-21T03:12:53.517Z\",\n  \"createdAt\": \"2026-12-21T03:12:53.517Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update user (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/{{newUserId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"moderator_{{$timestamp}}\",\n  \"email\": \"moderator_{{$timestamp}}@example.com\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admins can update anyone and change roles. `password` and `role` are optional; leaving them out keeps the current values."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/{{newUserId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"moderator_{{$timestamp}}\",\n  \"email\": \"moderator_{{$timestamp}}@example.com\",\n  \"role\": \"admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 5,\n  \"username\": \"moderator_1766200112\",\n  \"email\": \"moderator_1766200112@example.com\",\n  \"role\": \"admin\",\n  \"createdAt\": \"2026-12-21T03:12:53.517Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.521Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update my own profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/1",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"user\",\n  \"createdAt\": \"2026-12-21T03:12:53.449Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.449Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Make myself an admin (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/users/1",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"alex\",\n  \"email\": \"alex@example.com\",\n  \"role\": \"admin\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"Only an admin can change a role\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List my entries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/1/entries?status=playing",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/1/entries?status=playing",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 2,\n      \"userId\": 1,\n      \"gameId\": 2,\n      \"status\": \"playing\",\n      \"hoursPlayed\": 8,\n      \"rating\": null,\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"Game\": {\n        \"id\": 2,\n        \"title\": \"Celeste\",\n        \"platform\": \"PC\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete user (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{newUserId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/{{newUserId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Delete the user created by Register (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/{{registeredUserId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/users/{{registeredUserId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
             }
           ]
         }
@@ -389,11 +1489,22 @@
       "name": "Games",
       "item": [
         {
-          "name": "Get all games",
+          "name": "List games (filter, sort, paginate)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/games",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/api/games?platform=pc&sort=-releaseYear&page=1&limit=2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Any logged-in user. Query: `q` (title contains), `genre`, `platform`, `developer`, `releaseYear`, `sort` (e.g. `title` or `-releaseYear`), `page`, `limit` (1-100)."
           },
           "event": [
             {
@@ -408,11 +1519,21 @@
           ],
           "response": [
             {
-              "name": "200 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "GET",
-                "url": "{{baseUrl}}/api/games",
-                "header": []
+                "header": [],
+                "url": "{{baseUrl}}/api/games?platform=pc&sort=-releaseYear&page=1&limit=2",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "status": "OK",
               "code": 200,
@@ -420,19 +1541,88 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Hades\",\n    \"genre\": \"Roguelike\",\n    \"platform\": \"PC\",\n    \"releaseYear\": 2020,\n    \"developer\": \"Supergiant Games\",\n    \"createdAt\": \"2026-12-14T21:56:06.568Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.568Z\"\n  },\n  {\n    \"id\": 2,\n    \"title\": \"Celeste\",\n    \"genre\": \"Platformer\",\n    \"platform\": \"PC\",\n    \"releaseYear\": 2018,\n    \"developer\": \"Maddy Makes Games\",\n    \"createdAt\": \"2026-12-14T21:56:06.568Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.568Z\"\n  },\n  {\n    \"id\": 3,\n    \"title\": \"The Legend of Zelda: Breath of the Wild\",\n    \"genre\": \"Action-Adventure\",\n    \"platform\": \"Switch\",\n    \"releaseYear\": 2017,\n    \"developer\": \"Nintendo\",\n    \"createdAt\": \"2026-12-14T21:56:06.568Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.568Z\"\n  },\n  {\n    \"id\": 4,\n    \"title\": \"Stardew Valley\",\n    \"genre\": \"Simulation\",\n    \"platform\": \"PC\",\n    \"releaseYear\": 2016,\n    \"developer\": \"ConcernedApe\",\n    \"createdAt\": \"2026-12-14T21:56:06.568Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.568Z\"\n  }\n]"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"Hades\",\n      \"genre\": \"Roguelike\",\n      \"platform\": \"PC\",\n      \"releaseYear\": 2020,\n      \"developer\": \"Supergiant Games\",\n      \"createdAt\": \"2026-12-21T03:12:53.454Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.454Z\"\n    },\n    {\n      \"id\": 2,\n      \"title\": \"Celeste\",\n      \"genre\": \"Platformer\",\n      \"platform\": \"PC\",\n      \"releaseYear\": 2018,\n      \"developer\": \"Maddy Makes Games\",\n      \"createdAt\": \"2026-12-21T03:12:53.454Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.454Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 2,\n    \"total\": 3,\n    \"totalPages\": 2\n  }\n}"
             }
           ]
         },
         {
-          "name": "Get game by id",
+          "name": "Search games by title",
           "request": {
             "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games?q=zelda",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games?q=zelda",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 3,\n      \"title\": \"The Legend of Zelda: Breath of the Wild\",\n      \"genre\": \"Action-Adventure\",\n      \"platform\": \"Switch\",\n      \"releaseYear\": 2017,\n      \"developer\": \"Nintendo\",\n      \"createdAt\": \"2026-12-21T03:12:53.454Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.454Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get game",
+          "request": {
+            "method": "GET",
+            "header": [],
             "url": "{{baseUrl}}/api/games/1",
-            "header": []
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -447,145 +1637,20 @@
           ],
           "response": [
             {
-              "name": "200 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "GET",
+                "header": [],
                 "url": "{{baseUrl}}/api/games/1",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"title\": \"Hades\",\n  \"genre\": \"Roguelike\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2020,\n  \"developer\": \"Supergiant Games\",\n  \"createdAt\": \"2026-12-14T21:56:06.568Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.568Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create game",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/games",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2017,\n  \"developer\": \"Team Cherry\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('gameId', pm.response.json().id);"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "201 example",
-              "originalRequest": {
-                "method": "POST",
-                "url": "{{baseUrl}}/api/games",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2017,\n  \"developer\": \"Team Cherry\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
                     }
-                  }
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 5,\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2017,\n  \"developer\": \"Team Cherry\",\n  \"createdAt\": \"2026-12-14T21:56:06.634Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.634Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Update game",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/games/{{gameId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"Switch\",\n  \"releaseYear\": 2018,\n  \"developer\": \"Team Cherry\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "PUT",
-                "url": "{{baseUrl}}/api/games/{{gameId}}",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"Switch\",\n  \"releaseYear\": 2018,\n  \"developer\": \"Team Cherry\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
+                  ]
                 }
               },
               "status": "OK",
@@ -594,53 +1659,29 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 5,\n  \"title\": \"Hollow Knight\",\n  \"genre\": \"Metroidvania\",\n  \"platform\": \"Switch\",\n  \"releaseYear\": 2018,\n  \"developer\": \"Team Cherry\",\n  \"createdAt\": \"2026-12-14T21:56:06.634Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.638Z\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"title\": \"Hades\",\n  \"genre\": \"Roguelike\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2020,\n  \"developer\": \"Supergiant Games\",\n  \"createdAt\": \"2026-12-21T03:12:53.454Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.454Z\"\n}"
             }
           ]
         },
         {
-          "name": "Delete game",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/games/{{gameId}}",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "204 example",
-              "originalRequest": {
-                "method": "DELETE",
-                "url": "{{baseUrl}}/api/games/{{gameId}}",
-                "header": []
-              },
-              "status": "No Content",
-              "code": 204,
-              "_postman_previewlanguage": "text",
-              "header": [],
-              "body": ""
-            }
-          ]
-        },
-        {
-          "name": "Error: game not found",
+          "name": "Get missing game (404)",
           "request": {
             "method": "GET",
+            "header": [],
             "url": "{{baseUrl}}/api/games/999",
-            "header": []
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -655,11 +1696,21 @@
           ],
           "response": [
             {
-              "name": "404 example",
+              "name": "404 Not Found",
               "originalRequest": {
                 "method": "GET",
+                "header": [],
                 "url": "{{baseUrl}}/api/games/999",
-                "header": []
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "status": "Not Found",
               "code": 404,
@@ -667,7 +1718,7 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
               "body": "{\n  \"error\": {\n    \"status\": 404,\n    \"message\": \"Game not found\"\n  }\n}"
@@ -675,24 +1726,245 @@
           ]
         },
         {
-          "name": "Error: wrong data type",
+          "name": "Game stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games/1/stats",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/1/stats",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"gameId\": 1,\n  \"title\": \"Hades\",\n  \"entryCount\": 2,\n  \"statusCounts\": {\n    \"backlog\": 1,\n    \"playing\": 0,\n    \"completed\": 1\n  },\n  \"totalHoursPlayed\": 62.5,\n  \"reviewCount\": 1,\n  \"averageScore\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reviews for a game",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/games/1/reviews?minScore=8",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/1/reviews?minScore=8",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"userId\": 1,\n      \"gameId\": 1,\n      \"score\": 10,\n      \"comment\": \"Every run feels different.\",\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"User\": {\n        \"id\": 1,\n        \"username\": \"alex\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create game (admin)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/games",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/games",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Portal\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": \"soon\"\n}",
+              "raw": "{\n  \"title\": \"Portal {{$timestamp}}\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admin only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('newGameId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/games",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Portal {{$timestamp}}\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/games/5"
+                }
+              ],
+              "body": "{\n  \"id\": 5,\n  \"title\": \"Portal 1766200196\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve\",\n  \"createdAt\": \"2026-12-21T03:12:53.565Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.565Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create game - missing fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/games",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Portal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -708,24 +1980,34 @@
           ],
           "response": [
             {
-              "name": "400 example",
+              "name": "400 Bad Request",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/games",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/games",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"title\": \"Portal\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": \"soon\"\n}",
+                  "raw": "{\n  \"title\": \"Portal\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "status": "Bad Request",
@@ -734,115 +2016,42 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"status\": 400,\n    \"message\": \"Validation failed\",\n    \"details\": [\n      \"releaseYear must be of type integer\"\n    ]\n  }\n}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Entries",
-      "item": [
-        {
-          "name": "Get all entries",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/entries",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/entries",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 1,\n    \"gameId\": 1,\n    \"status\": \"completed\",\n    \"hoursPlayed\": 62.5,\n    \"rating\": 10,\n    \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n  },\n  {\n    \"id\": 2,\n    \"userId\": 1,\n    \"gameId\": 2,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 8,\n    \"rating\": null,\n    \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n  },\n  {\n    \"id\": 3,\n    \"userId\": 2,\n    \"gameId\": 3,\n    \"status\": \"backlog\",\n    \"hoursPlayed\": 0,\n    \"rating\": null,\n    \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n  },\n  {\n    \"id\": 4,\n    \"userId\": 2,\n    \"gameId\": 4,\n    \"status\": \"playing\",\n    \"hoursPlayed\": 140,\n    \"rating\": 9,\n    \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n  },\n  {\n    \"id\": 5,\n    \"userId\": 3,\n    \"gameId\": 1,\n    \"status\": \"backlog\",\n    \"hoursPlayed\": 0,\n    \"rating\": null,\n    \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n  }\n]"
+              "body": "{\n  \"error\": {\n    \"status\": 400,\n    \"message\": \"Validation failed\",\n    \"details\": [\n      \"genre is required\",\n      \"platform is required\"\n    ]\n  }\n}"
             }
           ]
         },
         {
-          "name": "Get entry by id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/entries/1",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/entries/1",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"completed\",\n  \"hoursPlayed\": 62.5,\n  \"rating\": 10,\n  \"createdAt\": \"2026-12-14T21:56:06.569Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.569Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create entry",
+          "name": "Create game as a regular user (403)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/entries",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/games",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"backlog\"\n}",
+              "raw": "{\n  \"title\": \"Portal 2\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -851,66 +2060,85 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('entryId', pm.response.json().id);"
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
                 ]
               }
             }
           ],
           "response": [
             {
-              "name": "201 example",
+              "name": "403 Forbidden",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/entries",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/games",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"backlog\"\n}",
+                  "raw": "{\n  \"title\": \"Portal 2\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
-              "status": "Created",
-              "code": 201,
+              "status": "Forbidden",
+              "code": 403,
               "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 6,\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"backlog\",\n  \"hoursPlayed\": 0,\n  \"rating\": null,\n  \"createdAt\": \"2026-12-14T21:56:06.652Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.652Z\"\n}"
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You do not have permission to do that\"\n  }\n}"
             }
           ]
         },
         {
-          "name": "Update entry",
+          "name": "Update game (admin)",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/entries/{{entryId}}",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/games/{{newGameId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 5.5,\n  \"rating\": 8\n}",
+              "raw": "{\n  \"title\": \"Portal {{$timestamp}}\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve Corporation\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -926,24 +2154,34 @@
           ],
           "response": [
             {
-              "name": "200 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "PUT",
-                "url": "{{baseUrl}}/api/entries/{{entryId}}",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/games/{{newGameId}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 5.5,\n  \"rating\": 8\n}",
+                  "raw": "{\n  \"title\": \"Portal {{$timestamp}}\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve Corporation\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "status": "OK",
@@ -952,19 +2190,88 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 6,\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 5.5,\n  \"rating\": 8,\n  \"createdAt\": \"2026-12-14T21:56:06.652Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.656Z\"\n}"
+              "body": "{\n  \"id\": 5,\n  \"title\": \"Portal 1766200217\",\n  \"genre\": \"Puzzle\",\n  \"platform\": \"PC\",\n  \"releaseYear\": 2007,\n  \"developer\": \"Valve Corporation\",\n  \"createdAt\": \"2026-12-21T03:12:53.565Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.572Z\"\n}"
             }
           ]
         },
         {
-          "name": "Delete entry",
+          "name": "Delete game as a regular user (403)",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/entries/{{entryId}}",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/api/games/{{newGameId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/games/{{newGameId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You do not have permission to do that\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete game (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/games/{{newGameId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -979,11 +2286,21 @@
           ],
           "response": [
             {
-              "name": "204 example",
+              "name": "204 No Content",
               "originalRequest": {
                 "method": "DELETE",
-                "url": "{{baseUrl}}/api/entries/{{entryId}}",
-                "header": []
+                "header": [],
+                "url": "{{baseUrl}}/api/games/{{newGameId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "status": "No Content",
               "code": 204,
@@ -992,13 +2309,29 @@
               "body": ""
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "Entries",
+      "item": [
         {
-          "name": "Error: entry not found",
+          "name": "List my entries",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/entries/999",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/api/entries?status=playing",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Regular users only see their own entries; admins see everyone's (and can add `userId`). Query: `status`, `gameId`, `minRating`, `sort`, `page`, `limit`."
           },
           "event": [
             {
@@ -1006,51 +2339,341 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ],
           "response": [
             {
-              "name": "404 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "GET",
-                "url": "{{baseUrl}}/api/entries/999",
-                "header": []
+                "header": [],
+                "url": "{{baseUrl}}/api/entries?status=playing",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
-              "status": "Not Found",
-              "code": 404,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"status\": 404,\n    \"message\": \"Entry not found\"\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 2,\n      \"userId\": 1,\n      \"gameId\": 2,\n      \"status\": \"playing\",\n      \"hoursPlayed\": 8,\n      \"rating\": null,\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"Game\": {\n        \"id\": 2,\n        \"title\": \"Celeste\",\n        \"platform\": \"PC\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ]
         },
         {
-          "name": "Error: duplicate entry",
+          "name": "My backlog summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/entries/summary",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/entries/summary",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"userId\": 1,\n  \"total\": 2,\n  \"byStatus\": {\n    \"backlog\": 0,\n    \"playing\": 1,\n    \"completed\": 1\n  },\n  \"totalHoursPlayed\": 70.5,\n  \"averageRating\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get my entry",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/entries/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/entries/1",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"status\": \"completed\",\n  \"hoursPlayed\": 62.5,\n  \"rating\": 10,\n  \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n  \"Game\": {\n    \"id\": 1,\n    \"title\": \"Hades\",\n    \"platform\": \"PC\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get another user's entry (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/entries/3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/entries/3",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You can only access your own data\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create entry",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/entries",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/entries",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1\n}",
+              "raw": "{\n  \"gameId\": 3,\n  \"status\": \"backlog\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "The owner is taken from the token. Send `userId` only as an admin acting for someone else."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('newEntryId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/entries",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": 3,\n  \"status\": \"backlog\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/entries/6"
+                }
+              ],
+              "body": "{\n  \"id\": 6,\n  \"userId\": 1,\n  \"gameId\": 3,\n  \"status\": \"backlog\",\n  \"hoursPlayed\": 0,\n  \"rating\": null,\n  \"createdAt\": \"2026-12-21T03:12:53.591Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.591Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create entry - duplicate (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/entries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -1066,24 +2689,34 @@
           ],
           "response": [
             {
-              "name": "409 example",
+              "name": "409 Conflict",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/entries",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/entries",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 1,\n  \"gameId\": 1\n}",
+                  "raw": "{\n  \"gameId\": 3\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "status": "Conflict",
@@ -1092,183 +2725,42 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
               "body": "{\n  \"error\": {\n    \"status\": 409,\n    \"message\": \"That resource already exists\"\n  }\n}"
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "Reviews",
-      "item": [
-        {
-          "name": "Get all reviews",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/reviews",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/reviews",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"userId\": 1,\n    \"gameId\": 1,\n    \"score\": 10,\n    \"comment\": \"Every run feels different.\",\n    \"createdAt\": \"2026-12-14T21:56:06.570Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.570Z\"\n  },\n  {\n    \"id\": 2,\n    \"userId\": 2,\n    \"gameId\": 4,\n    \"score\": 9,\n    \"comment\": \"Relaxing and easy to lose a weekend in.\",\n    \"createdAt\": \"2026-12-14T21:56:06.570Z\",\n    \"updatedAt\": \"2026-12-14T21:56:06.570Z\"\n  }\n]"
-            }
-          ]
         },
         {
-          "name": "Get review by id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/reviews/1",
-            "header": []
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "200 example",
-              "originalRequest": {
-                "method": "GET",
-                "url": "{{baseUrl}}/api/reviews/1",
-                "header": []
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"score\": 10,\n  \"comment\": \"Every run feels different.\",\n  \"createdAt\": \"2026-12-14T21:56:06.570Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.570Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Create review",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/reviews",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 8,\n  \"comment\": \"Great combat.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
-                  "pm.collectionVariables.set('reviewId', pm.response.json().id);"
-                ]
-              }
-            }
-          ],
-          "response": [
-            {
-              "name": "201 example",
-              "originalRequest": {
-                "method": "POST",
-                "url": "{{baseUrl}}/api/reviews",
-                "header": [
-                  {
-                    "key": "Content-Type",
-                    "value": "application/json"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 8,\n  \"comment\": \"Great combat.\"\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              },
-              "status": "Created",
-              "code": 201,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "body": "{\n  \"id\": 3,\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 8,\n  \"comment\": \"Great combat.\",\n  \"createdAt\": \"2026-12-14T21:56:06.670Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.670Z\"\n}"
-            }
-          ]
-        },
-        {
-          "name": "Update review",
+          "name": "Update entry",
           "request": {
             "method": "PUT",
-            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/entries/{{newEntryId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 9,\n  \"comment\": \"Even better after 20 hours.\"\n}",
+              "raw": "{\n  \"gameId\": 3,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 12.5,\n  \"rating\": 9\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -1284,24 +2776,34 @@
           ],
           "response": [
             {
-              "name": "200 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "PUT",
-                "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/entries/{{newEntryId}}",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 9,\n  \"comment\": \"Even better after 20 hours.\"\n}",
+                  "raw": "{\n  \"gameId\": 3,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 12.5,\n  \"rating\": 9\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "status": "OK",
@@ -1310,19 +2812,29 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"userId\": 2,\n  \"gameId\": 1,\n  \"score\": 9,\n  \"comment\": \"Even better after 20 hours.\",\n  \"createdAt\": \"2026-12-14T21:56:06.670Z\",\n  \"updatedAt\": \"2026-12-14T21:56:06.673Z\"\n}"
+              "body": "{\n  \"id\": 6,\n  \"userId\": 1,\n  \"gameId\": 3,\n  \"status\": \"playing\",\n  \"hoursPlayed\": 12.5,\n  \"rating\": 9,\n  \"createdAt\": \"2026-12-21T03:12:53.591Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.597Z\"\n}"
             }
           ]
         },
         {
-          "name": "Delete review",
+          "name": "Delete entry",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/api/entries/{{newEntryId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -1337,11 +2849,21 @@
           ],
           "response": [
             {
-              "name": "204 example",
+              "name": "204 No Content",
               "originalRequest": {
                 "method": "DELETE",
-                "url": "{{baseUrl}}/api/reviews/{{reviewId}}",
-                "header": []
+                "header": [],
+                "url": "{{baseUrl}}/api/entries/{{newEntryId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "status": "No Content",
               "code": 204,
@@ -1352,11 +2874,21 @@
           ]
         },
         {
-          "name": "Error: review not found",
+          "name": "List all entries for one user (admin)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/reviews/999",
-            "header": []
+            "header": [],
+            "url": "{{baseUrl}}/api/entries?userId=2",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
           "event": [
             {
@@ -1364,51 +2896,288 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('status is 404', () => pm.response.to.have.status(404));"
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ],
           "response": [
             {
-              "name": "404 example",
+              "name": "200 OK",
               "originalRequest": {
                 "method": "GET",
-                "url": "{{baseUrl}}/api/reviews/999",
-                "header": []
+                "header": [],
+                "url": "{{baseUrl}}/api/entries?userId=2",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
-              "status": "Not Found",
-              "code": 404,
+              "status": "OK",
+              "code": 200,
               "_postman_previewlanguage": "json",
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
-              "body": "{\n  \"error\": {\n    \"status\": 404,\n    \"message\": \"Review not found\"\n  }\n}"
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 3,\n      \"userId\": 2,\n      \"gameId\": 3,\n      \"status\": \"backlog\",\n      \"hoursPlayed\": 0,\n      \"rating\": null,\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"Game\": {\n        \"id\": 3,\n        \"title\": \"The Legend of Zelda: Breath of the Wild\",\n        \"platform\": \"Switch\"\n      }\n    },\n    {\n      \"id\": 4,\n      \"userId\": 2,\n      \"gameId\": 4,\n      \"status\": \"playing\",\n      \"hoursPlayed\": 140,\n      \"rating\": 9,\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"Game\": {\n        \"id\": 4,\n        \"title\": \"Stardew Valley\",\n        \"platform\": \"PC\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 2,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "List reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews?gameId=1&sort=-score",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Any logged-in user. Query: `gameId`, `userId`, `minScore`, `sort`, `page`, `limit`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/reviews?gameId=1&sort=-score",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": 1,\n      \"userId\": 1,\n      \"gameId\": 1,\n      \"score\": 10,\n      \"comment\": \"Every run feels different.\",\n      \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n      \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n      \"User\": {\n        \"id\": 1,\n        \"username\": \"alex\"\n      },\n      \"Game\": {\n        \"id\": 1,\n        \"title\": \"Hades\"\n      }\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
             }
           ]
         },
         {
-          "name": "Error: score out of range",
+          "name": "Get review",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/reviews/1",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 1,\n  \"userId\": 1,\n  \"gameId\": 1,\n  \"score\": 10,\n  \"comment\": \"Every run feels different.\",\n  \"createdAt\": \"2026-12-21T03:12:53.455Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.455Z\",\n  \"User\": {\n    \"id\": 1,\n    \"username\": \"alex\"\n  },\n  \"Game\": {\n    \"id\": 1,\n    \"title\": \"Hades\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create review",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/reviews",
             "header": [
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": "{{baseUrl}}/api/reviews",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 2,\n  \"gameId\": 2,\n  \"score\": 11,\n  \"comment\": \"Too good\"\n}",
+              "raw": "{\n  \"gameId\": 2,\n  \"score\": 9,\n  \"comment\": \"Tight controls and a great soundtrack.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "The author is taken from the token. One review per user per game."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('newReviewId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/reviews",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": 2,\n  \"score\": 9,\n  \"comment\": \"Tight controls and a great soundtrack.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Location",
+                  "value": "/api/reviews/3"
+                }
+              ],
+              "body": "{\n  \"id\": 3,\n  \"userId\": 1,\n  \"gameId\": 2,\n  \"score\": 9,\n  \"comment\": \"Tight controls and a great soundtrack.\",\n  \"createdAt\": \"2026-12-21T03:12:53.612Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.612Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create review - score too high (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": 3,\n  \"score\": 11,\n  \"comment\": \"Off the charts\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -1424,24 +3193,34 @@
           ],
           "response": [
             {
-              "name": "400 example",
+              "name": "400 Bad Request",
               "originalRequest": {
                 "method": "POST",
-                "url": "{{baseUrl}}/api/reviews",
                 "header": [
                   {
                     "key": "Content-Type",
                     "value": "application/json"
                   }
                 ],
+                "url": "{{baseUrl}}/api/reviews",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"userId\": 2,\n  \"gameId\": 2,\n  \"score\": 11,\n  \"comment\": \"Too good\"\n}",
+                  "raw": "{\n  \"gameId\": 3,\n  \"score\": 11,\n  \"comment\": \"Off the charts\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
                 }
               },
               "status": "Bad Request",
@@ -1450,10 +3229,239 @@
               "header": [
                 {
                   "key": "Content-Type",
-                  "value": "application/json"
+                  "value": "application/json; charset=utf-8"
                 }
               ],
               "body": "{\n  \"error\": {\n    \"status\": 400,\n    \"message\": \"Validation failed\",\n    \"details\": [\n      \"score must be between 1 and 10\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update my review",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reviews/{{newReviewId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": 2,\n  \"score\": 10,\n  \"comment\": \"Even better on a second playthrough.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/reviews/{{newReviewId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": 2,\n  \"score\": 10,\n  \"comment\": \"Even better on a second playthrough.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"id\": 3,\n  \"userId\": 1,\n  \"gameId\": 2,\n  \"score\": 10,\n  \"comment\": \"Even better on a second playthrough.\",\n  \"createdAt\": \"2026-12-21T03:12:53.612Z\",\n  \"updatedAt\": \"2026-12-21T03:12:53.617Z\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update someone else's review (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reviews/2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"gameId\": 4,\n  \"score\": 1,\n  \"comment\": \"Overwritten.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{userToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "403 Forbidden",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/reviews/2",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"gameId\": 4,\n  \"score\": 1,\n  \"comment\": \"Overwritten.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{userToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "body": "{\n  \"error\": {\n    \"status\": 403,\n    \"message\": \"You can only access your own data\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete a review as admin",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reviews/{{newReviewId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admins can delete any review; authors can delete their own."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/reviews/{{newReviewId}}",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "No Content",
+              "code": 204,
+              "_postman_previewlanguage": "text",
+              "header": [],
+              "body": ""
             }
           ]
         }
