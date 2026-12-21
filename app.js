@@ -9,7 +9,13 @@ const app = express();
 app.use(logger);
 app.use(express.json());
 
-// Public: health check (used by Render) and the auth routes
+// Public: API info, health check (used by Render) and the auth routes
+app.get('/', (req, res) => res.json({
+  name: 'Game Backlog Tracker API',
+  status: 'ok',
+  endpoints: ['/health', '/api/auth', '/api/users', '/api/games', '/api/entries', '/api/reviews'],
+  docs: 'See the README. Log in at POST /api/auth/login to get a token.',
+}));
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', require('./routes/auth'));
 

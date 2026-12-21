@@ -3,6 +3,12 @@ const { request, app, useSeededApp } = require('./helpers');
 const ctx = useSeededApp();
 
 describe('General errors', () => {
+  test('the root URL describes the API', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe('Game Backlog Tracker API');
+  });
+
   test('malformed JSON returns 400', async () => {
     const res = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{bad');
     expect(res.status).toBe(400);
