@@ -6,7 +6,7 @@ and manage their own backlog and reviews; admins manage the game catalogue and a
 Built with Node.js, Express 5, Sequelize, JWT authentication (bcrypt-hashed passwords), SQLite for local
 development and PostgreSQL in production.
 
-**Deployed API:** `https://YOUR-SERVICE.onrender.com` (replace with your Render URL)
+**Deployed API:** `https://game-backlog-api-uive.onrender.com`
 
 ## Features
 
